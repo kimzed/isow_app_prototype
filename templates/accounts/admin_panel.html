@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Admin Panel — ISOW{% endblock %}
+
+{% block content %}
+<h2 class="text-2xl font-bold mb-6 text-gray-800">Admin Panel</h2>
+
+<div class="bg-white rounded-lg shadow overflow-hidden">
+  <table class="w-full text-sm">
+    <thead class="bg-gray-50 text-gray-600 text-left">
+      <tr>
+        <th class="px-4 py-3">Member</th>
+        <th class="px-4 py-3">Email</th>
+        <th class="px-4 py-3">Role</th>
+        <th class="px-4 py-3">Paid</th>
+        <th class="px-4 py-3">Actions</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y">
+      {% for member in members %}
+        <tr class="hover:bg-gray-50">
+          <td class="px-4 py-3 flex items-center gap-2">
+            {% if member.photo %}
+              <img src="{{ member.photo.url }}" class="w-8 h-8 rounded-full object-cover">
+            {% else %}
+              <div class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-gray-400 text-xs">?</div>
+            {% endif %}
+            {{ member.get_full_name|default:member.username }}
+          </td>
+          <td class="px-4 py-3 text-gray-500">{{ member.email }}</td>
+          <td class="px-4 py-3">
+            <span class="px-2 py-0.5 rounded text-xs font-semibold
+              {% if member.role == 'admin' %}bg-amber-100 text-amber-800
+              {% elif member.role == 'teacher' %}bg-blue-100 text-blue-800
+              {% else %}bg-emerald-100 text-emerald-800{% endif %}">
+              {{ member.get_role_display }}
+            </span>
+          </td>
+          <td class="px-4 py-3">
+            {% if member.is_paid %}
+              <span class="text-green-600">Yes</span>
+            {% else %}
+              <span class="text-red-600">No</span>
+            {% endif %}
+          </td>
+          <td class="px-4 py-3">
+            {% if member.pk != user.pk %}
+              <form method="post" action="{% url 'toggle_role' member.pk %}" class="flex gap-1">
+                {% csrf_token %}
+                <select name="role" class="border rounded px-2 py-1 text-xs">
+                  <option value="student" {% if member.role == 'student' %}selected{% endif %}>Student</option>
+                  <option value="teacher" {% if member.role == 'teacher' %}selected{% endif %}>Teacher</option>
+                  <option value="admin" {% if member.role == 'admin' %}selected{% endif %}>Admin</option>
+                </select>
+                <button type="submit" class="bg-gray-700 text-white px-2 py-1 rounded text-xs hover:bg-gray-800">Set</button>
+              </form>
+            {% else %}
+              <span class="text-gray-400 text-xs">You</span>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

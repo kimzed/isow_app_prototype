@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}ISOW — Home{% endblock %}
+
+{% block content %}
+<div class="text-center py-12">
+  <h1 class="text-4xl font-bold text-gray-800 mb-4">Welcome to ISOW</h1>
+  <p class="text-gray-600 mb-8">International Student Organisation Wageningen</p>
+
+  {% if user.is_authenticated %}
+    <div class="bg-white rounded-lg shadow p-6 max-w-md mx-auto">
+      <p class="text-lg mb-4">Hello, <strong>{{ user.first_name|default:user.username }}</strong>!</p>
+
+      {% if user.is_admin %}
+        <div class="space-y-2">
+          <a href="{% url 'admin_panel' %}" class="block w-full bg-amber-600 text-white py-2 rounded hover:bg-amber-700">Admin Panel</a>
+          <a href="{% url 'create_course' %}" class="block w-full bg-amber-500 text-white py-2 rounded hover:bg-amber-600">Create Course</a>
+          <a href="{% url 'course_list' %}" class="block w-full bg-gray-600 text-white py-2 rounded hover:bg-gray-700">View Courses</a>
+        </div>
+      {% elif user.is_teacher %}
+        <div class="space-y-2">
+          <a href="{% url 'course_list' %}" class="block w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700">My Courses</a>
+          <a href="{% url 'profile' %}" class="block w-full bg-gray-600 text-white py-2 rounded hover:bg-gray-700">My Profile</a>
+        </div>
+      {% else %}
+        <div class="space-y-2">
+          <a href="{% url 'course_list' %}" class="block w-full bg-emerald-600 text-white py-2 rounded hover:bg-emerald-700">Browse Courses</a>
+          <a href="{% url 'profile' %}" class="block w-full bg-gray-600 text-white py-2 rounded hover:bg-gray-700">My Digital ID</a>
+        </div>
+      {% endif %}
+    </div>
+  {% else %}
+    <div class="space-x-4">
+      <a href="{% url 'register' %}" class="inline-block bg-emerald-600 text-white px-6 py-3 rounded-lg text-lg hover:bg-emerald-700">Become a Member</a>
+      <a href="{% url 'login' %}" class="inline-block bg-gray-600 text-white px-6 py-3 rounded-lg text-lg hover:bg-gray-700">Login</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

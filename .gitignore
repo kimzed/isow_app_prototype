@@ -1,0 +1,9 @@
+db.sqlite3
+*.pyc
+__pycache__/
+media/photos/*
+!media/photos/.gitkeep
+.django_tailwind_cli/
+static/css/tailwind.css
+*.egg-info/
+.env

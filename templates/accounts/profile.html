@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}My Profile — ISOW{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto">
+  <h2 class="text-2xl font-bold mb-6 text-gray-800">Digital ID Card</h2>
+
+  <div class="bg-white rounded-lg shadow overflow-hidden">
+    <div class="{{ nav_color }} h-3"></div>
+    <div class="p-6 text-center">
+      {% if user.photo %}
+        <img src="{{ user.photo.url }}" alt="Photo" class="w-32 h-32 rounded-full object-cover mx-auto mb-4 border-4 border-white shadow">
+      {% else %}
+        <div class="w-32 h-32 rounded-full bg-gray-200 mx-auto mb-4 flex items-center justify-center text-gray-400 text-4xl border-4 border-white shadow">?</div>
+      {% endif %}
+
+      <h3 class="text-xl font-bold text-gray-800">{{ user.get_full_name|default:user.username }}</h3>
+      <p class="text-gray-500 text-sm mb-3">@{{ user.username }}</p>
+
+      <span class="inline-block px-3 py-1 rounded-full text-sm font-semibold {{ badge_color }}">{{ role_label }}</span>
+
+      {% if membership %}
+        <div class="mt-4 pt-4 border-t text-sm text-gray-600">
+          <p><strong>Plan:</strong> {{ membership.get_plan_display }}</p>
+          <p><strong>Valid:</strong> {{ membership.start_date }} — {{ membership.end_date }}</p>
+          <p>
+            <strong>Status:</strong>
+            {% if membership.paid %}
+              <span class="text-green-600 font-semibold">Active</span>
+            {% else %}
+              <span class="text-red-600 font-semibold">Unpaid</span>
+            {% endif %}
+          </p>
+        </div>
+      {% endif %}
+    </div>
+    <div class="{{ nav_color }} h-3"></div>
+  </div>
+
+  <div class="mt-6 text-center">
+    <a href="{% url 'course_list' %}" class="text-emerald-600 hover:underline text-sm">Browse courses &rarr;</a>
+  </div>
+</div>
+{% endblock %}
