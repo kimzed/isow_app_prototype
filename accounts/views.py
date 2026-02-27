@@ -1,4 +1,5 @@
-from datetime import timedelta
+import json
+from datetime import date, timedelta
 
 from django.contrib import messages
 from django.contrib.auth import login
@@ -9,7 +10,7 @@ from django.utils import timezone
 from accounts.decorators import role_required
 from accounts.forms import CourseForm, MemberCreationForm
 from accounts.models import PLAN_PRICES, Member, Membership
-from courses.models import Course
+from courses.models import Course, CourseSession
 
 
 def register(request):
@@ -75,6 +76,17 @@ def toggle_role(request, member_id: int):
     return redirect("admin_panel")
 
 
+def _get_quarter_ranges_json() -> str:
+    today = date.today()
+    year = today.year if today.month >= 9 else today.year - 1
+    return json.dumps({
+        "Q1": {"start": f"{year}-09-01", "end": f"{year}-11-30"},
+        "Q2": {"start": f"{year}-12-01", "end": f"{year + 1}-01-31"},
+        "Q3": {"start": f"{year + 1}-02-01", "end": f"{year + 1}-04-30"},
+        "Q4": {"start": f"{year + 1}-05-01", "end": f"{year + 1}-06-30"},
+    })
+
+
 @role_required("admin")
 def create_course(request):
     if request.method == "POST":
@@ -82,7 +94,7 @@ def create_course(request):
         if form.is_valid():
             teacher_id = form.cleaned_data.get("teacher") or request.user.pk
             teacher = get_object_or_404(Member, pk=teacher_id)
-            Course.objects.create(
+            course = Course.objects.create(
                 title=form.cleaned_data["title"],
                 description=form.cleaned_data["description"],
                 teacher=teacher,
@@ -92,12 +104,20 @@ def create_course(request):
                 location=form.cleaned_data["location"],
                 max_students=form.cleaned_data["max_students"],
             )
+            session_dates = request.POST.getlist("session_dates")
+            CourseSession.objects.bulk_create([
+                CourseSession(course=course, date=d) for d in session_dates
+            ])
             messages.success(request, "Course created.")
             return redirect("course_list")
     else:
         form = CourseForm()
     teachers = Member.objects.filter(role__in=["teacher", "admin"])
-    return render(request, "accounts/create_course.html", {"form": form, "teachers": teachers})
+    return render(request, "accounts/create_course.html", {
+        "form": form,
+        "teachers": teachers,
+        "quarter_ranges_json": _get_quarter_ranges_json(),
+    })
 
 
 def home(request):

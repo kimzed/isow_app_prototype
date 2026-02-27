@@ -63,3 +63,15 @@ class Enrollment(models.Model):
 
     def __str__(self) -> str:
         return f"{self.student.username} → {self.course.title}"
+
+
+class CourseSession(models.Model):
+    course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name="sessions")
+    date = models.DateField()
+
+    class Meta:
+        ordering = ["date"]
+        unique_together = ("course", "date")
+
+    def __str__(self) -> str:
+        return f"{self.course.title} — {self.date}"

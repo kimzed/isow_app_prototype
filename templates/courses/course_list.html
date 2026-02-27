@@ -28,7 +28,29 @@
   </div>
 {% endif %}
 
-<h2 class="text-2xl font-bold mb-4 text-gray-800">{% if my_courses %}Other Courses{% else %}Courses{% endif %}</h2>
+{% if enrolled_courses %}
+  <h2 class="text-2xl font-bold mb-4 text-gray-800">Enrolled</h2>
+  <div class="grid gap-4 mb-10">
+    {% for course in enrolled_courses %}
+      <a href="{% url 'course_detail' course.pk %}" class="block bg-white rounded-lg shadow p-5 border-l-4 border-green-500 hover:shadow-md transition">
+        <div class="flex justify-between items-start">
+          <div>
+            <h3 class="text-lg font-semibold text-gray-800">{{ course.title }}</h3>
+            <p class="text-gray-500 text-sm mt-1">
+              {{ course.teacher.get_full_name|default:course.teacher.username }}
+              &middot; {{ course.schedule_display }}
+              &middot; {{ course.get_quarter_display }}
+            </p>
+            <p class="text-gray-400 text-xs mt-0.5">{{ course.location }}</p>
+          </div>
+          <span class="text-sm px-2 py-1 rounded bg-green-100 text-green-700">Enrolled</span>
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<h2 class="text-2xl font-bold mb-4 text-gray-800">{% if my_courses or enrolled_courses %}Other Courses{% else %}Courses{% endif %}</h2>
 
 {% if courses %}
   <div class="grid gap-4">
@@ -47,7 +69,7 @@
           <span class="text-sm px-2 py-1 rounded
             {% if course.is_full %}bg-red-100 text-red-700
             {% else %}bg-green-100 text-green-700{% endif %}">
-            {{ course.spots_left }}/{{ course.max_students }} spots
+            {{ course.spots_left }}/{{ course.max_students }} spots remaining
           </span>
         </div>
         {% if course.description %}
